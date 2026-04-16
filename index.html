@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Find Your Mood Format</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+body {
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background: #FFFFFF;
+  -webkit-font-smoothing: antialiased;
+}
+ 
+.widget {
+  padding: 32px 20px 28px;
+  max-width: 560px;
+  margin: 0 auto;
+}
+ 
+/* ── Header ─────────────────────────────────────── */
+.header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+ 
+.eyebrow {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #1B3A2F;
+  background: #EAF2E7;
+  padding: 5px 12px;
+  border-radius: 20px;
+  margin-bottom: 12px;
+}
+ 
+.headline {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1B3A2F;
+  line-height: 1.3;
+  margin-bottom: 6px;
+}
+ 
+.subline {
+  font-size: 13px;
+  color: #7A8B82;
+  line-height: 1.5;
+}
+ 
+/* ── Cards ───────────────────────────────────────── */
+.cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+ 
+.card {
+  position: relative;
+  border: 1.5px solid transparent;
+  border-radius: 14px;
+  padding: 18px 14px 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  overflow: hidden;
+}
+ 
+.card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+  background: rgba(27,58,47,0.06);
+}
+ 
+.card:hover::after { opacity: 1; }
+.card:active { transform: scale(0.97); }
+ 
+.card[data-id="seltzer"]  { background: #EEF6EB; border-color: #D2E8CC; }
+.card[data-id="mocktail"] { background: #F6EBEE; border-color: #E8CCD2; }
+.card[data-id="spirit"]   { background: #ECEAF6; border-color: #CDD0E8; }
+.card[data-id="cocoa"]    { background: #F6F1EB; border-color: #E8DFC8; }
+ 
+.card.selected {
+  background: #1B3A2F !important;
+  border-color: #1B3A2F !important;
+  transform: scale(1.03);
+  box-shadow: 0 6px 20px rgba(27,58,47,0.22);
+}
+ 
+.card.selected::after { display: none; }
+ 
+.card-icon {
+  font-size: 30px;
+  line-height: 1;
+  margin-bottom: 9px;
+  display: block;
+  transition: transform 0.2s ease;
+}
+ 
+.card.selected .card-icon { transform: scale(1.1); }
+ 
+.card-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1B3A2F;
+  margin-bottom: 3px;
+  transition: color 0.18s ease;
+}
+ 
+.card.selected .card-name { color: #FFFFFF; }
+ 
+.card-hint {
+  font-size: 11px;
+  color: #7A8B82;
+  line-height: 1.35;
+  transition: color 0.18s ease;
+}
+ 
+.card.selected .card-hint { color: rgba(255,255,255,0.65); }
+ 
+/* ── Result panel ────────────────────────────────── */
+.result {
+  background: #F4F9F2;
+  border: 1.5px solid #1B3A2F;
+  border-radius: 14px;
+  padding: 20px 18px;
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.32s ease, opacity 0.28s ease, padding 0.32s ease;
+  opacity: 0;
+}
+ 
+.result.open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+ 
+.result-inner { overflow: hidden; }
+ 
+.result-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #1B3A2F;
+  background: #FFFFFF;
+  border: 1px solid #C8DEC0;
+  padding: 4px 10px;
+  border-radius: 20px;
+  margin-bottom: 10px;
+}
+ 
+.result-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #4A8C5C;
+  display: inline-block;
+  flex-shrink: 0;
+}
+ 
+.result-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: #1B3A2F;
+  margin-bottom: 7px;
+  line-height: 1.3;
+}
+ 
+.result-body {
+  font-size: 13px;
+  color: #4A5D53;
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+ 
+.result-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+ 
+.result-cta {
+  display: inline-block;
+  background: #1B3A2F;
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding: 10px 20px;
+  border-radius: 24px;
+  text-decoration: none;
+  transition: background 0.18s ease, transform 0.15s ease;
+  white-space: nowrap;
+}
+ 
+.result-cta:hover { background: #2d5a3d; transform: translateY(-1px); }
+.result-cta:active { transform: scale(0.97); }
+ 
+.result-cta::after { content: ' \2192'; }
+ 
+.reset-btn {
+  background: none;
+  border: none;
+  font-size: 12px;
+  color: #A0ADA8;
+  cursor: pointer;
+  font-family: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  padding: 4px 0;
+  transition: color 0.15s ease;
+}
+ 
+.reset-btn:hover { color: #1B3A2F; }
+ 
+/* ── Footer ──────────────────────────────────────── */
+.footer {
+  text-align: center;
+  margin-top: 16px;
+  font-size: 11px;
+  color: #B0BAB5;
+  letter-spacing: 0.02em;
+}
+ 
+/* ── Responsive ──────────────────────────────────── */
+@media (max-width: 380px) {
+  .cards { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .card { padding: 14px 10px 12px; }
+  .card-icon { font-size: 24px; }
+  .card-name { font-size: 12px; }
+  .card-hint { font-size: 10px; }
+  .headline { font-size: 18px; }
+}
+</style>
+</head>
+<body>
+ 
+<div class="widget">
+ 
+  <div class="header">
+    <span class="eyebrow">Mood Format Finder</span>
+    <h2 class="headline">What&#8217;s the occasion tonight?</h2>
+    <p class="subline">Tap a card to find your drink.</p>
+  </div>
+ 
+  <div class="cards" id="cards">
+ 
+    <div class="card" data-id="seltzer" role="button" tabindex="0" aria-label="Casual Hang">
+      <span class="card-icon">🌿</span>
+      <p class="card-name">Casual Hang</p>
+      <p class="card-hint">Low-key night,<br>good company</p>
+    </div>
+ 
+    <div class="card" data-id="mocktail" role="button" tabindex="0" aria-label="Social Scene">
+      <span class="card-icon">🎉</span>
+      <p class="card-name">Social Scene</p>
+      <p class="card-hint">Dinner party,<br>date night</p>
+    </div>
+ 
+    <div class="card" data-id="spirit" role="button" tabindex="0" aria-label="Cocktail Night">
+      <span class="card-icon">🍸</span>
+      <p class="card-name">Cocktail Night</p>
+      <p class="card-hint">Mixing something<br>special at home</p>
+    </div>
+ 
+    <div class="card" data-id="cocoa" role="button" tabindex="0" aria-label="Wind Down">
+      <span class="card-icon">✨</span>
+      <p class="card-name">Wind Down</p>
+      <p class="card-hint">Quiet evening,<br>settling in</p>
+    </div>
+ 
+  </div>
+ 
+  <div class="result" id="result">
+    <div class="result-inner">
+      <span class="result-tag"><span class="result-dot"></span><span id="resultTag">Your format</span></span>
+      <h3 class="result-title" id="resultTitle"></h3>
+      <p class="result-body" id="resultBody"></p>
+      <div class="result-row">
+        <a class="result-cta" id="resultCta" href="https://mood.com/shop/product-category/beverages" target="_blank" rel="noopener">Shop Mood</a>
+        <button class="reset-btn" id="resetBtn" onclick="reset()">Try another</button>
+      </div>
+    </div>
+  </div>
+ 
+  <p class="footer">For adults 21 and older only.</p>
+ 
+</div>
+ 
+<script>
+var DATA = {
+  seltzer: {
+    tag: 'Your Format: Seltzer or Soda',
+    title: 'Crack a can, let the evening unfold.',
+    body: 'Light, fruit-forward, and easy to pace. Mood seltzers and sodas come in 5mg and 10mg, run under 30 calories per can, and fit right into any casual setting. Nothing to mix, nothing to measure.',
+    cta: 'https://mood.com/product/strawberry-lemonade-seltzer',
+    ctaLabel: 'Shop 5mg Seltzers'
+  },
+  mocktail: {
+    tag: 'Your Format: THC Mocktail',
+    title: 'Cocktail-worthy. No bar cart needed.',
+    body: 'Pre-mixed cocktail flavors in a ready-to-drink can, typically 5&#8211;10mg and around $4&#8211;$8 per can. It looks like a cocktail, it feels like a cocktail, and nobody at the table needs to know otherwise.',
+    cta: 'https://mood.com/shop/product-category/beverages',
+    ctaLabel: 'Shop Mood Beverages'
+  },
+  spirit: {
+    tag: 'Your Format: Cannabis Spirit',
+    title: 'Keep the ritual. Skip the alcohol.',
+    body: 'Concentrated hemp-derived THC in 1.5oz servings, typically 2.5&#8211;10mg per pour. Mix it into any cocktail you like. Same bartending experience, completely different morning after.',
+    cta: 'https://mood.com/shop/product-category/beverages',
+    ctaLabel: 'Shop Mood Beverages'
+  },
+  cocoa: {
+    tag: 'Your Format: Sleep Hot Cocoa',
+    title: 'Warm, rich, made for slow evenings.',
+    body: 'Mood\'s Sleep Hot Cocoa comes in 5mg and 10mg options. Rich flavor, a balanced 1:1 THC to CBD ratio, and the ideal way to help you wind down at night. Best enjoyed from a couch you never want to leave.',
+    cta: 'https://mood.com/shop/product-category/beverages',
+    ctaLabel: 'Shop Mood Beverages'
+  }
+};
+ 
+var active = null;
+ 
+function pick(card) {
+  var id = card.getAttribute('data-id');
+  if (active === id) return;
+  active = id;
+ 
+  document.querySelectorAll('.card').forEach(function(c) {
+    c.classList.toggle('selected', c === card);
+  });
+ 
+  var d = DATA[id];
+  document.getElementById('resultTag').textContent = d.tag;
+  document.getElementById('resultTitle').textContent = d.title;
+  document.getElementById('resultBody').innerHTML = d.body;
+  var cta = document.getElementById('resultCta');
+  cta.href = d.cta;
+  cta.textContent = d.ctaLabel + ' \u2192';
+ 
+  var panel = document.getElementById('result');
+  panel.classList.add('open');
+ 
+  setTimeout(resize, 360);
+}
+ 
+function reset() {
+  active = null;
+  document.querySelectorAll('.card').forEach(function(c) { c.classList.remove('selected'); });
+  document.getElementById('result').classList.remove('open');
+  setTimeout(resize, 360);
+}
+ 
+function resize() {
+  var h = document.documentElement.scrollHeight;
+  window.parent.postMessage({ type: 'resize', height: h }, '*');
+}
+ 
+/* Card click + keyboard */
+document.querySelectorAll('.card').forEach(function(card) {
+  card.addEventListener('click', function() { pick(this); });
+  card.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(this); }
+  });
+});
+ 
+window.addEventListener('load', function() { setTimeout(resize, 120); });
+window.addEventListener('resize', resize);
+</script>
+ 
+</body>
+</html>
